@@ -11,10 +11,11 @@ Original file is located at
 ================================================================================
  PENYELESAIAN DYNAMIC JOB SHOP SCHEDULING PROBLEM (DJSSP) - LA01 s.d. LA10
  DENGAN HYBRID GENETIC ALGORITHM - SIMULATED ANNEALING (GA-SA)
- -- VERSI VERBOSE: mencetak setiap langkah proses (bukan hanya hasil akhir) --
+ -- Detail setiap langkah proses bisa dicetak dengan VERBOSE = True --
 ================================================================================
 Program ini mengikuti persis alur pada formulasi matematis (Bab III) dan
-mencetak proses di setiap tahap, meliputi:
+menjalankan LA01 s.d. LA10 secara berurutan. Tahapannya meliputi (langkah 1-6
+dicetak rinci hanya bila VERBOSE = True):
   1. Pembangkitan populasi awal (setiap kromosom + tabel dekode + Cmax)
   2. Evaluasi fitness & tabel probabilitas seleksi (roulette wheel)
   3. Crossover POX (induk terpilih, partisi subset, hasil child)
@@ -36,23 +37,22 @@ mencetak proses di setiap tahap, meliputi:
 KONSISTENSI MAKESPAN AWAL (PERBAIKAN):
   - Putaran 1 (initial scheduling) SELALU di-seed ulang dengan SEED_INITIAL
     tepat sebelum GA dimulai, sehingga makespan awal tidak bergantung pada
-    pemanggilan random lain (mis. pembangkitan waktu kedatangan 25%-75%,
-    pemilihan skenario, dsb).
+    pemanggilan random sebelumnya. Waktu kedatangan job baru ditulis tetap
+    ('release') di data tiap instance.
   - Urutan job pada kromosom & himpunan job selalu diurutkan (sorted) agar
     tidak bergantung pada urutan iterasi set/dict.
   - Putaran rescheduling memakai seed SEED_RESCHEDULE + nomor putaran,
     sehingga tetap dapat direproduksi.
-  - Makespan awal hanya berubah jika data 10 job awal (release = 0),
+  - Makespan awal hanya berubah jika data job awal (release = 0; 10 job pada
+    LA01-LA05, 15 job pada LA06-LA10),
     GA_PARAMS, SA_PARAMS, atau SEED_INITIAL diubah.
 
 CARA PAKAI:
   - Ubah bagian "1. KONFIGURASI DATA JOB & MESIN" untuk mengganti data kasus.
   - Ubah bagian "2. KONFIGURASI PARAMETER GA" / "3. KONFIGURASI PARAMETER SA".
-  - Atur VERBOSE = True untuk mencetak seluruh langkah (cocok untuk parameter
-    kecil, mis. N_pop=4, N_gen=2, seperti pada perhitungan manual).
-    Atur VERBOSE = False untuk menjalankan versi "senyap" (dianjurkan bila
-    parameter dibesarkan untuk eksperimen riil, mis. N_pop=60, N_gen=150,
-    karena output teks akan sangat panjang jika tetap verbose).
+  - VERBOSE = False (default) hanya mencetak ringkasan tiap putaran dan hasil
+    akhir. VERBOSE = True mencetak seluruh langkah; dengan parameter saat ini
+    outputnya sangat panjang, jadi perkecil N_pop dan N_gen lebih dulu.
   - Jalankan file ini langsung: python skenario_dinamis_gabung.py
 ================================================================================
 """
@@ -409,9 +409,7 @@ INSTANCES = {
 # ==============================================================================
 # 2. KONFIGURASI PARAMETER GENETIC ALGORITHM (GA)  <-- UBAH DI SINI
 # ==============================================================================
-# Nilai default di bawah sengaja dibuat SAMA seperti perhitungan manual
-# (N_pop=4, N_gen=2) agar output verbose tetap terbaca. Untuk eksperimen riil,
-# perbesar N_pop dan N_gen lalu set VERBOSE=False.
+# Nilai di bawah adalah parameter eksperimen dan berlaku untuk semua instance.
 GA_PARAMS = {
     "N_pop": 100,         # ukuran populasi
     "N_gen": 100,         # jumlah generasi maksimum
@@ -419,11 +417,6 @@ GA_PARAMS = {
     "p_m": 0.2,         # probabilitas mutasi
     "elitism": 5,       # jumlah individu terbaik yang otomatis lolos ke generasi berikutnya
 }
-# CATATAN: dengan N_gen=2 (nilai default demo manual), kurva konvergensi GA
-# pada grafik akan terlihat nyaris datar karena cuma ada 2 titik data.
-# Untuk melihat bentuk kurva GA yang lebih informatif (menurun bertahap),
-# perbesar N_gen (mis. 50-150) lalu set VERBOSE=False agar output teks
-# tidak meledak.
 
 # ==============================================================================
 # 3. KONFIGURASI PARAMETER SIMULATED ANNEALING (SA)  <-- UBAH DI SINI
