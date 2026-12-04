@@ -65,6 +65,7 @@ from collections import defaultdict
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.colors import to_rgb
 
 # Dictionary untuk menyimpan hasil LA01-LA10
 all_convergence = {}
@@ -73,7 +74,7 @@ all_convergence = {}
 # ==============================================================================
 # 0. SAKLAR OUTPUT DETAIL
 # ==============================================================================
-VERBOSE = True     # True = cetak semua langkah (populasi, seleksi, crossover,
+VERBOSE = False     # True = cetak semua langkah (populasi, seleksi, crossover,
                     #        mutasi, tiap iterasi SA, dst).
                     # False = hanya cetak ringkasan tiap putaran + hasil akhir.
 
@@ -938,11 +939,20 @@ class DJSSPSolver:
 
 def plot_gantt(final_schedule, machines, title="Gantt Chart Jadwal DJSSP",
                save_path="gantt_chart.png", show=True):
-    fig, ax = plt.subplots(figsize=(12, 5))
+    # lebar gambar mengikuti panjang jadwal supaya kotak tidak terlalu sempit
+    cmax = max(f for _, _, f, _ in final_schedule.values())
+    fig, ax = plt.subplots(figsize=(max(16, cmax / 70), 8))
+    labels = []   # (teks, start, finish) -> diatur ulang setelah ukuran kotak diketahui
 
     jobs = sorted({job_id for job_id, _ in final_schedule.keys()})
-    cmap = plt.get_cmap("tab10")
-    job_colors = {j: cmap(i % 10) for i, j in enumerate(jobs)}
+    # 30 warna unik: job 1-10 = tab10, 11-20 = versi mudanya, 21-30 = warna tambahan
+    tab20 = plt.get_cmap("tab20").colors
+    palette = [to_rgb(c) for c in (
+        *tab20[0::2], *tab20[1::2],
+        "#00ffff", "#00ff00", "#ff00ff", "#ffff00", "#4169e1",
+        "#800000", "#006400", "#000080", "#6a00ff", "#ffe4c4",
+    )]
+    job_colors = {j: palette[(j - 1) % len(palette)] for j in jobs}
 
     y_pos = {m: i for i, m in enumerate(machines)}
 
@@ -953,8 +963,11 @@ def plot_gantt(final_schedule, machines, title="Gantt Chart Jadwal DJSSP",
         hatch = "//" if is_frozen else None
         ax.barh(y, finish - start, left=start, height=0.6,
                 color=job_colors[job_id], edgecolor="black", hatch=hatch)
-        ax.text(start + (finish - start) / 2, y, f"J{job_id}-op{op_idx + 1}",
-                ha="center", va="center", fontsize=7, color="white", fontweight="bold")
+        r, g, b = job_colors[job_id]
+        text_color = "black" if 0.299 * r + 0.587 * g + 0.114 * b > 0.6 else "white"
+        text = ax.text(start + (finish - start) / 2, y, f"J{job_id}-op{op_idx + 1}",
+                       ha="center", va="center", fontsize=7, color=text_color, fontweight="bold")
+        labels.append((text, start, finish))
 
     ax.set_yticks(list(y_pos.values()))
     ax.set_yticklabels(list(y_pos.keys()))
@@ -966,9 +979,20 @@ def plot_gantt(final_schedule, machines, title="Gantt Chart Jadwal DJSSP",
     legend_handles.append(mpatches.Patch(facecolor="white", edgecolor="black",
                                           hatch="//", label="Operasi frozen"))
     ax.legend(handles=legend_handles, loc="upper center",
-              bbox_to_anchor=(0.5, -0.15), ncol=min(len(jobs) + 1, 6), fontsize=8)
+              bbox_to_anchor=(0.5, -0.1), ncol=min(len(jobs) + 1, 11), fontsize=8)
 
     plt.tight_layout()
+
+    # label yang lebih lebar dari kotaknya diputar vertikal; kalau masih tidak muat, dikecilkan
+    fig.canvas.draw()
+    for text, start, finish in labels:
+        box_px = ax.transData.transform((finish, 0))[0] - ax.transData.transform((start, 0))[0]
+        if text.get_window_extent().width > box_px - 2:
+            text.set_rotation(90)
+            size = 7
+            while text.get_window_extent().width > box_px and size > 3:
+                size -= 1
+                text.set_fontsize(size)
     plt.savefig(save_path, dpi=150, bbox_inches="tight")
     print(f"\nGantt chart disimpan ke: {save_path}")
 
@@ -1076,12 +1100,12 @@ if __name__ == "__main__":
             plot_convergence(
                 h["ga_history"], h["sa_history"],
                 title=f"Kurva Konvergensi {nama} Putaran {h['round_no']} (tau={h['tau']})",
-                save_path=f"{nama}_convergence_round{h['round_no']}.png", show=True,
+                save_path=f"{nama}_convergence_round{h['round_no']}.png", show=False,
             )
 
         plot_gantt(final_schedule, MACHINES,
                    title=f"Gantt Chart Jadwal Final DJSSP {nama} (Cmax = {cmax_final})",
-                   save_path=f"{nama}_gantt_chart.png", show=True)
+                   save_path=f"{nama}_gantt_chart.png", show=False)
 
         all_convergence[nama] = copy.deepcopy(solver.history)
 
@@ -1276,7 +1300,10 @@ def plot_konvergensi_instance(metode):
         f"{jumlah_instance}/10"
     )
 
-    plt.show()
+    nama_file = f"konvergensi_{metode}.png"
+    plt.savefig(nama_file, dpi=150, bbox_inches="tight")
+    print(f"Grafik disimpan ke: {nama_file}")
+    plt.close()
 
 
 # =====================================================
@@ -1463,8 +1490,6 @@ def plot_gabungan_ga_sa():
             sa_rel,
             color=warna,
             linestyle="--",
-            marker=".",
-            markersize=3,
             linewidth=1.8
         )
 
@@ -1539,7 +1564,8 @@ def plot_gabungan_ga_sa():
     ax.set_title(
         "Grafik Konvergensi GASA LA01–LA10 "
         "Rescheduling Tunggal",
-        fontsize=14
+        fontsize=14,
+        pad=30   # ruang untuk label tahap GA / SA di bawah judul
     )
 
     ax.set_ylabel("Makespan Relatif (%)", fontsize=12)
@@ -1614,7 +1640,10 @@ def plot_gabungan_ga_sa():
     print(f"Instance yang berhasil ditampilkan: {jumlah_valid}/10")
     print("====================================")
 
-    plt.show()
+    nama_file = "konvergensi_gabungan_GASA.png"
+    plt.savefig(nama_file, dpi=150, bbox_inches="tight")
+    print(f"Grafik disimpan ke: {nama_file}")
+    plt.close()
 
 
 # =====================================================
