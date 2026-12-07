@@ -62,6 +62,32 @@ py -X utf8 skenario_dinamis_gabung.py > hasil.txt
 
 Sel `if __name__ == "__main__":` adalah bagian yang paling lama. Sel perbandingan setelahnya membutuhkan hasil sel itu. Setelah mengubah sesuatu, jalankan lagi dari atas. Di Colab, unduh hasil sebelum runtime berakhir.
 
+### Google Colab
+
+**Notebook utama** berdiri sendiri:
+
+1. Di [colab.research.google.com](https://colab.research.google.com), pilih **File → Upload notebook**, lalu pilih `skenario_dinamis_gabung.ipynb`.
+2. Pilih **Runtime → Run all**.
+3. Grafik tampil di bawah sel. File PNG-nya ada di panel **Files** dan bisa diunduh dari sana.
+
+**Notebook uji parameter** membaca data dan algoritma dari `skenario_dinamis_gabung.py`, jadi file itu harus ada di folder yang sama. Google Drive dipakai supaya hasil tidak hilang saat runtime berakhir:
+
+1. Unggah `skenario_dinamis_gabung.py` dan `skenario_uji_parameter.ipynb` ke satu folder di Google Drive, misalnya `skripsi`.
+2. Buka notebook itu dari Drive dengan **Open with → Google Colaboratory**.
+3. Tambahkan sel di paling atas dan jalankan:
+   ```python
+   from google.colab import drive
+   drive.mount('/content/drive')
+   %cd /content/drive/MyDrive/skripsi
+   ```
+4. Uji dulu dengan satu run: di sel *Jalankan pengujian* ubah `MAKS = None` menjadi `MAKS = 1`, lalu **Run all**.
+5. Kembalikan `MAKS = None`, lalu **Run all** untuk menjalankan semua run yang belum ada.
+6. Hasil ada di folder Drive tersebut, di `output/uji_parameter/`.
+
+Jika runtime terputus, hasil tiap run yang selesai sudah ada di `hasil_mentah.csv`. Buka notebook lagi, jalankan sel Drive, lalu **Run all**: run yang sudah ada dilewati.
+
+Setelah `skenario_dinamis_gabung.py` berubah, unggah ulang file itu ke Drive dan hapus `output/uji_parameter/hasil_mentah.csv` sebelum menjalankan ulang. Waktu komputasi hanya bisa dibandingkan jika semua run diukur di komputer yang sama, jadi angka waktu untuk skripsi sebaiknya tidak dicampur antara Colab dan laptop.
+
 ### File yang dihasilkan
 
 | File | Jumlah | Isi |
