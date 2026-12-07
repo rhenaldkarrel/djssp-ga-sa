@@ -26,11 +26,12 @@ Program ini menyelesaikan *Dynamic Job Shop Scheduling Problem* (DJSSP) pada sep
 | `skenario_dinamis_gabung.py` | Program utama: LA01–LA10 dalam satu loop |
 | `skenario_dinamis_gabung.ipynb` | Versi notebook dari program utama |
 | `skenario_uji_parameter.py` | Uji pengaruh parameter, satu parameter per percobaan |
+| `skenario_uji_parameter.ipynb` | Versi notebook dari uji parameter |
 | `skenario_dinamis.py` | Versi asal (program disalin per instance), disimpan sebagai arsip |
 | `output/` | Salinan grafik dan `hasil.txt` dari program utama |
 | `output/uji_parameter/` | Hasil uji parameter |
 
-**Notebook dan `.py` berdiri sendiri-sendiri.** Perubahan di salah satunya tidak ikut ke yang lain. `skenario_uji_parameter.py` membaca `.py`, bukan notebook.
+**Notebook dan `.py` berdiri sendiri-sendiri.** Perubahan di salah satunya tidak ikut ke yang lain. `skenario_uji_parameter.py` dan `skenario_uji_parameter.ipynb` sama-sama membaca `skenario_dinamis_gabung.py`, bukan notebook utamanya, jadi file itu harus ada di folder yang sama. Keduanya menulis ke `output/uji_parameter/hasil_mentah.csv` yang sama.
 
 ## Persiapan
 
@@ -202,6 +203,8 @@ py -X utf8 skenario_uji_parameter.py --ringkas
 ```
 
 Perintah pertama menjalankan semua yang belum ada lalu meringkas. `--maks 1` membatasi satu run. `--ringkas` hanya membuat ulang ringkasan dan grafik. Satu **run** = satu konfigurasi + satu seed, mencakup LA01–LA10.
+
+Versi notebook: buka `skenario_uji_parameter.ipynb` dari folder ini, lalu jalankan sel dari atas ke bawah. Sel *Jalankan pengujian* memakai `MAKS = None` untuk semua run, atau angka (mis. `1`) untuk membatasi, setara dengan `--maks`. Sel *Ringkasan dan grafik* setara dengan `--ringkas`.
 
 ### Pengaturan
 
