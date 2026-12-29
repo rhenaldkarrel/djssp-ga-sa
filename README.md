@@ -1,8 +1,8 @@
 # Penjadwalan Dinamis Job Shop dengan Hybrid GA-SA
 
-Program ini menyelesaikan *Dynamic Job Shop Scheduling Problem* (DJSSP) pada sepuluh instance (LA01–LA10) dengan **Genetic Algorithm (GA)** yang dilanjutkan **Simulated Annealing (SA)**. Tujuannya meminimalkan **makespan (Cmax)**.
+Program ini menyelesaikan *Dynamic Job Shop Scheduling Problem* (DJSSP) pada instance LA01 dengan **Genetic Algorithm (GA)** yang dilanjutkan **Simulated Annealing (SA)**. Tujuannya meminimalkan **makespan (Cmax)**.
 
-> **Baca sebelum menulis hasil:** sebagian data job berbeda dari sumber OR-Library. Lihat [Hal yang wajib dicek](#hal-yang-wajib-dicek-sebelum-menulis).
+> **Baca sebelum menulis hasil:** Cmax LA01 mencapai batas bawah teoretis di sebagian besar percobaan, sehingga selisih GA dan GA-SA pada rescheduling hampir nol. Lihat [Hal yang wajib dicek](#hal-yang-wajib-dicek-sebelum-menulis).
 
 ## Daftar isi
 
@@ -23,11 +23,11 @@ Program ini menyelesaikan *Dynamic Job Shop Scheduling Problem* (DJSSP) pada sep
 
 | File / folder | Isi |
 |---|---|
-| `skenario_dinamis_gabung.py` | Program utama: LA01–LA10 dalam satu loop |
+| `skenario_dinamis_gabung.py` | Program utama: data LA01, GA, SA, rescheduling |
 | `skenario_dinamis_gabung.ipynb` | Versi notebook dari program utama |
 | `skenario_uji_parameter.py` | Uji pengaruh parameter, satu parameter per percobaan |
 | `skenario_uji_parameter.ipynb` | Versi notebook dari uji parameter |
-| `skenario_dinamis.py` | Versi asal (program disalin per instance), disimpan sebagai arsip |
+| `skenario_dinamis.py` | Versi asal untuk LA01–LA10 (program disalin per instance), disimpan sebagai arsip |
 | `output/` | Salinan grafik dan `hasil.txt` dari program utama |
 | `output/uji_parameter/` | Hasil uji parameter |
 
@@ -92,14 +92,14 @@ Setelah `skenario_dinamis_gabung.py` berubah, unggah ulang file itu ke Drive dan
 
 | File | Jumlah | Isi |
 |---|---|---|
-| `LAxx_convergence_round1.png` | 10 | Konvergensi GA dan SA, jadwal awal |
-| `LAxx_convergence_round2.png` | 10 | Konvergensi GA dan SA, rescheduling |
-| `LAxx_gantt_chart.png` | 10 | Jadwal final gabungan kedua putaran |
-| `konvergensi_GA.png` | 1 | GA semua instance, rescheduling |
-| `konvergensi_SA.png` | 1 | SA semua instance, rescheduling |
+| `LA01_convergence_round1.png` | 1 | Konvergensi GA dan SA, jadwal awal |
+| `LA01_convergence_round2.png` | 1 | Konvergensi GA dan SA, rescheduling |
+| `LA01_gantt_chart.png` | 1 | Jadwal final gabungan kedua putaran |
+| `konvergensi_GA.png` | 1 | GA, rescheduling, dalam persen |
+| `konvergensi_SA.png` | 1 | SA, rescheduling, dalam persen |
 | `konvergensi_gabungan_GASA.png` | 1 | GA lalu SA dalam satu grafik |
 
-Teks output memuat, per instance: operasi frozen dan waktu tersedia mesin, tabel jadwal final, serta ringkasan Cmax per putaran. Di bagian akhir ada perbandingan GA dan GA-SA.
+Teks output memuat operasi frozen dan waktu tersedia mesin, tabel jadwal final, serta ringkasan Cmax per putaran. Di bagian akhir ada perbandingan GA dan GA-SA.
 
 ## Cara kerja algoritma
 
@@ -176,15 +176,11 @@ Semua data ada di `INSTANCES`. Satu job ditulis seperti ini:
 
 | Instance | Job awal | Job baru | Mesin |
 |---|---|---|---|
-| LA01–LA05 | 10 | 10 | 5 |
-| LA06–LA10 | 15 | 15 | 5 |
+| LA01 | 10 | 10 | 5 |
 
-**Job baru** merupakan susunan ulang urutan operasi dari job awal:
+**Job baru** (J11–J20) merupakan susunan ulang urutan operasi dari job awal LA01.
 
-- LA01–LA05 memakai **satu set job baru yang sama**, yaitu susunan ulang job awal LA01.
-- LA06–LA10 memakai **satu set job baru yang sama**, yaitu susunan ulang job awal LA06 (data OR-Library).
-
-**Waktu datang** ditulis tetap di data. Nilainya sekitar 75% dari makespan jadwal awal yang dihasilkan program dengan seed bawaan.
+**Waktu datang** ditulis tetap di data. Nilainya 500, yaitu pembulatan 75% dari makespan jadwal awal (666) yang dihasilkan program dengan seed bawaan. `hitung_release.py` mencetak perhitungannya.
 
 ## Mengubah-ubah untuk eksperimen
 
@@ -200,15 +196,13 @@ Semua data ada di `INSTANCES`. Satu job ditulis seperti ini:
 | Waktu datang | `release` tiap job baru | Lihat catatan di bawah |
 | Mesin | `MACHINES` | Cocokkan dengan nama mesin di data |
 
-**Mencoba satu instance saja:** di bagian program utama, ganti `INSTANCES.items()` dengan `[("LA01", INSTANCES["LA01"])]`. Bagian perbandingan di akhir mengharapkan LA01–LA10, jadi akan berhenti dengan `KeyError` setelah instance itu selesai. Grafik dan tabel instance tersebut sudah tersimpan sebelum itu.
-
-**Menambah atau mengurangi instance:** sesuaikan juga `daftar_instance` pada bagian perbandingan dan grafik.
+**Menambah instance:** tambahkan ke `INSTANCES`. Loop, perbandingan, dan grafik mengikuti isinya, tetapi teks "LA01" pada judul grafik gabungan dan label grafik uji parameter perlu diubah. Hapus `hasil_mentah.csv`, karena run dikenali tanpa melihat instance.
 
 **Beberapa gelombang kedatangan:** beri `release` berbeda pada kelompok job baru. `DJSSPSolver` melakukan rescheduling di tiap waktu datang. Perhatikan bahwa bagian perbandingan memakai putaran terakhir, grafik gabungan memakai putaran ke-2 (`indeks_putaran`), dan ringkasan uji parameter hanya memuat putaran 1 dan 2.
 
 **Lebih dari 30 job:** warna Gantt chart mulai berulang.
 
-**Membuat hitungan manual (mis. `N_pop=4`, `N_gen=2`):** ubah parameter, set `VERBOSE = True`, jalankan satu instance, dan simpan teksnya. Log memuat tabel decode, probabilitas seleksi, crossover, mutasi, dan tiap iterasi SA. Set `elitism` lebih kecil dari `N_pop` (mis. 1), karena `elitism` yang sama dengan atau lebih besar dari `N_pop` membuat tidak ada anak yang dibentuk.
+**Membuat hitungan manual (mis. `N_pop=4`, `N_gen=2`):** ubah parameter, set `VERBOSE = True`, jalankan, dan simpan teksnya. Log memuat tabel decode, probabilitas seleksi, crossover, mutasi, dan tiap iterasi SA. Set `elitism` lebih kecil dari `N_pop` (mis. 1), karena `elitism` yang sama dengan atau lebih besar dari `N_pop` membuat tidak ada anak yang dibentuk.
 
 ## Uji pengaruh parameter
 
@@ -228,7 +222,7 @@ py -X utf8 skenario_uji_parameter.py --maks 1
 py -X utf8 skenario_uji_parameter.py --ringkas
 ```
 
-Perintah pertama menjalankan semua yang belum ada lalu meringkas. `--maks 1` membatasi satu run. `--ringkas` hanya membuat ulang ringkasan dan grafik. Satu **run** = satu konfigurasi + satu seed, mencakup LA01–LA10.
+Perintah pertama menjalankan semua yang belum ada lalu meringkas. `--maks 1` membatasi satu run. `--ringkas` hanya membuat ulang ringkasan dan grafik. Satu **run** = satu konfigurasi + satu seed untuk LA01.
 
 Versi notebook: buka `skenario_uji_parameter.ipynb` dari folder ini, lalu jalankan sel dari atas ke bawah. Sel *Jalankan pengujian* memakai `MAKS = None` untuk semua run, atau angka (mis. `1`) untuk membatasi, setara dengan `--maks`. Sel *Ringkasan dan grafik* setara dengan `--ringkas`.
 
@@ -264,7 +258,7 @@ Yang diukur adalah waktu fungsi `run_ga` dan `run_sa`. Grafik dan persiapan resc
 |---|---|
 | `hasil_mentah.csv` | Satu baris per konfigurasi, percobaan, instance, putaran |
 | `ringkasan.csv` | Rata-rata, standar deviasi, terbaik, dan waktu per nilai |
-| `pengaruh_<parameter>.png` | Kiri: rata-rata Cmax GA dan GA-SA. Kanan: waktu. Rata-rata LA01–LA10, putaran rescheduling |
+| `pengaruh_<parameter>.png` | Kiri: rata-rata Cmax GA dan GA-SA. Kanan: waktu. Rata-rata seluruh percobaan LA01, putaran rescheduling |
 
 Kolom `ringkasan.csv`:
 
@@ -291,33 +285,29 @@ Untuk tabel Cmax akhir skripsi, pakai **putaran 2**.
 
 ## Hal yang wajib dicek sebelum menulis
 
-### 1. Data job yang berbeda dari OR-Library
+### 1. Cmax mencapai batas bawah
 
-Job awal dibandingkan dengan [`jobshop1.txt` OR-Library](https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/jobshop1.txt) (mesin 0–4 di sumber = `m1`–`m5`). LA01, LA02, LA05, dan LA09 sama persis. Yang berbeda:
+Makespan tidak mungkin lebih kecil dari total waktu proses di mesin tersibuk. Di LA01 mesin itu `m5`:
 
-| Instance | Job | Operasi ke- | Di program | Di OR-Library |
+| Putaran | Total waktu `m5` (batas bawah) | Run GA yang mencapainya | Run GA-SA yang mencapainya | Run yang diperbaiki SA |
 |---|---|---|---|---|
-| LA03 | 6 | 4 | `("m3",92)` | `("m3",89)` |
-| LA04 | 10 | 1 | `("m2",54)` | `("m3",54)` |
-| LA06 | 15 | 4 | `("m5",1)` | `("m5",9)` |
-| LA07 | 7 | 2 | `("m2",63)` | `("m2",39)` |
-| LA08 | 5 | 5 | `("m1",16)` | `("m1",15)` |
-| LA10 | 10 | 2 | `("m5",10)` | `("m5",20)` |
-| LA10 | 15 | 2 | `("m3",26)` | `("m3",36)` |
+| 1 (jadwal awal) | 666 | 66 dari 190 | 159 dari 190 | 111 dari 190 |
+| 2 (rescheduling) | 1332 | 167 dari 190 | 180 dari 190 | 13 dari 190 |
 
-Putuskan bersama pembimbing: **diperbaiki** (disarankan jika skripsi menyebut memakai benchmark Lawrence) atau **dinyatakan sebagai data modifikasi**.
+Angka run dihitung dari `output/uji_parameter/hasil_mentah.csv`.
 
-Jika diperbaiki:
+- Jadwal dengan Cmax 666 (putaran 1) atau 1332 (putaran 2) **terbukti optimal**, karena sama dengan batas bawahnya.
+- Pada putaran 2, GA umumnya sudah optimal sebelum SA dimulai, jadi SA tidak punya ruang perbaikan. Dengan seed bawaan perbaikannya 0%.
+- Pada putaran 2, rata-rata Cmax antar nilai parameter berbeda kurang dari 1%. Kontribusi SA lebih terlihat pada putaran 1.
 
-1. Ubah di `skenario_dinamis_gabung.py` dan di notebook.
-2. Jalankan program utama, lalu hitung ulang `release` (sekitar 75% makespan jadwal awal yang baru) sesuai aturan yang dipakai, dan jalankan lagi.
-3. Hapus `output/uji_parameter/hasil_mentah.csv`, jalankan ulang uji parameter.
-4. Ganti semua tabel dan gambar di naskah.
+Diskusikan dengan pembimbing apakah LA01 saja cukup untuk menunjukkan manfaat SA dan pengaruh parameter.
+
+Data job awal LA01 sama persis dengan [`jobshop1.txt` OR-Library](https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/jobshop1.txt) (mesin 0–4 di sumber = `m1`–`m5`).
 
 ### 2. Asal job baru dan waktu datang
 
-- Jelaskan cara job baru dibentuk dan mengapa satu set dipakai di lima instance.
-- Jelaskan aturan waktu datang. Pada seed bawaan, `release` LA02 (512) dan LA06 (692) sedikit di bawah 75% makespan awalnya, sedangkan yang lain pembulatan dari 75%. Samakan aturannya atau jelaskan.
+- Jelaskan cara job baru dibentuk dari job awal LA01.
+- Jelaskan aturan waktu datang (75% makespan jadwal awal, dibulatkan).
 - Waktu datang tetap walaupun seed berubah, sehingga pada uji parameter porsi jadwal yang sudah berjalan saat job datang berbeda antar percobaan.
 
 ### 3. Kecocokan dengan Bab III
@@ -378,14 +368,14 @@ Lingkungan komputasi untuk hasil di `output/uji_parameter/`: Intel Core i7-1355U
 Urutan yang disarankan:
 
 1. **Verifikasi / contoh perhitungan** dengan data kecil.
-2. **Jadwal awal** per instance: Cmax GA, Cmax GA-SA.
-3. **Rescheduling:** operasi frozen dan waktu tersedia mesin (contoh satu instance), Cmax akhir, Gantt chart.
+2. **Jadwal awal**: Cmax GA, Cmax GA-SA.
+3. **Rescheduling:** operasi frozen dan waktu tersedia mesin, Cmax akhir, Gantt chart.
 4. **Perbandingan GA dan GA-SA:** tabel dan grafik konvergensi.
 5. **Analisis parameter:** satu subbab per parameter, berisi tabel, grafik, dan pembahasan.
 6. **Waktu komputasi** dan tarik-ulurnya dengan kualitas solusi.
 7. **Parameter yang disarankan** beserta alasannya.
 
-Templat tabel hasil per instance:
+Templat tabel hasil:
 
 | Instance | Ukuran (awal + baru) | tau | Cmax awal | GA akhir | GA-SA akhir | Perbaikan (%) |
 |---|---|---|---|---|---|---|
@@ -408,14 +398,15 @@ Cara membahas satu parameter:
 ### Bab V — Kesimpulan dan saran
 
 - Jawab tiap rumusan masalah, satu per satu, dengan angka dari Bab IV.
-- Batasi klaim pada instance, nilai parameter, dan seed yang diuji.
+- Batasi klaim pada instance LA01, nilai parameter, dan seed yang diuji.
 - Saran yang sejalan dengan batasan di bawah.
 
 ### Batasan penelitian yang perlu dinyatakan
 
-- Satu jenis gangguan (kedatangan job) dan satu gelombang kedatangan per instance.
-- Job baru dan waktu datangnya buatan, sehingga Cmax putaran 2 **tidak bisa dibandingkan** dengan nilai optimal atau *best known solution* benchmark Lawrence. Putaran 1 bisa dibandingkan **hanya untuk data yang sama persis** dengan sumbernya.
-- Metaheuristik tidak membuktikan optimalitas. Tulis **"solusi terbaik yang ditemukan"**, bukan "solusi optimal".
+- Hanya satu instance (LA01, 10 job awal × 5 mesin), sehingga hasilnya tidak bisa digeneralisasi ke ukuran atau data lain.
+- Satu jenis gangguan (kedatangan job) dan satu gelombang kedatangan.
+- Job baru dan waktu datangnya buatan, sehingga Cmax putaran 2 **tidak bisa dibandingkan** dengan nilai optimal atau *best known solution* benchmark Lawrence. Putaran 1 bisa dibandingkan, karena job awalnya sama persis dengan sumbernya.
+- Metaheuristik sendiri tidak membuktikan optimalitas. Tulis "optimal" hanya untuk Cmax yang sama dengan [batas bawah](#1-cmax-mencapai-batas-bawah), dan sertakan alasannya. Selain itu tulis **"solusi terbaik yang ditemukan"**.
 - OFAT tidak menangkap interaksi antar parameter, dan gabungan nilai terbaik tiap parameter belum tentu terbaik. Jalankan kombinasi itu secara terpisah jika ingin merekomendasikannya (ubah `GA_PARAMS`/`SA_PARAMS`; skrip uji tidak menguji dua perubahan sekaligus).
 - GA-SA tidak dibandingkan dengan SA murni, atau dengan GA yang diberi jumlah evaluasi setara. SA menambah waktu dan evaluasi di atas GA.
 - Tidak dibandingkan dengan metode rescheduling lain (mis. *right-shift* atau *dispatching rule*).
@@ -445,11 +436,11 @@ Cara membahas satu parameter:
 
 **Kenapa parameternya segitu?** Rujuk hasil uji parameter dan pustaka. Jika nilai awal bukan yang terbaik pada pengujian, katakan apa adanya.
 
-**Apakah hasilnya optimal?** Tidak bisa dipastikan. Itu solusi terbaik yang ditemukan dari percobaan yang dilakukan.
+**Apakah hasilnya optimal?** Untuk Cmax 666 (jadwal awal) dan 1332 (rescheduling), ya: nilainya sama dengan total waktu proses di `m5`, dan tidak ada jadwal yang bisa lebih pendek dari itu. GA-SA sendiri tidak membuktikan optimalitas.
 
 **Apakah hasilnya bisa diulang?** Bisa, dengan seed, data, parameter, dan kode yang sama.
 
-**Kenapa di sebagian instance SA tidak memperbaiki?** Tunjukkan datanya per instance dan seed. Penyebab pastinya tidak dianalisis program; jangan menyimpulkan tanpa pemeriksaan tambahan.
+**Kenapa SA tidak memperbaiki hasil rescheduling?** Pada seed bawaan GA sudah mencapai batas bawah 1332, jadi tidak ada yang bisa diperbaiki. Tunjukkan juga putaran 1, saat SA menurunkan Cmax dari 671 ke 666.
 
 ## Masalah umum
 
@@ -460,6 +451,5 @@ Cara membahas satu parameter:
 | `UnicodeEncodeError` saat output dialihkan ke file | Pakai `py -X utf8` |
 | `Tee-Object` tidak dikenali | Itu perintah PowerShell; pakai `> hasil.txt` |
 | Teks tidak tampil di layar | Normal bila memakai `> hasil.txt` |
-| `KeyError: 'LA02'` di bagian akhir | Tidak semua instance dijalankan |
 | Output sangat panjang dan lambat | `VERBOSE = True`; set `False` |
 | Uji parameter tidak menghitung apa pun | Semua sudah ada di `hasil_mentah.csv` |

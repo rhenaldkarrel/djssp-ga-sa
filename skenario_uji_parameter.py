@@ -4,7 +4,7 @@
     py skenario_uji_parameter.py --maks 1     jalankan 1 run saja
     py skenario_uji_parameter.py --ringkas    hanya buat ulang ringkasan dan grafik
 
-Satu run = satu konfigurasi + satu seed, mencakup LA01-LA10. Hasil disimpan per run ke
+Satu run = satu konfigurasi + satu seed untuk LA01. Hasil disimpan per run ke
 output/uji_parameter/hasil_mentah.csv, jadi program boleh dihentikan (Ctrl+C) dan
 dijalankan lagi, dan nilai uji boleh ditambah: yang sudah ada tidak diulang.
 Kalau algoritma atau data di skenario_dinamis_gabung.py berubah, hapus CSV itu.
@@ -186,7 +186,7 @@ def gambar_parameter(parameter, rows):
     fig, (kiri, kanan) = plt.subplots(1, 2, figsize=(12, 4.5))
     kiri.plot(x, [rata("rata_cmax_ga", v) for v in lengkap], marker="o", label="GA")
     kiri.plot(x, [rata("rata_cmax_gasa", v) for v in lengkap], marker="s", label="GA-SA")
-    kiri.set_ylabel("Rata-rata Cmax (LA01-LA10)")
+    kiri.set_ylabel("Rata-rata Cmax (LA01)")
     kiri.legend()
     kanan.plot(x, [rata("rata_waktu_total_detik", v) for v in lengkap], marker="o", color="#a83232")
     kanan.set_ylabel("Rata-rata waktu komputasi (detik)")
