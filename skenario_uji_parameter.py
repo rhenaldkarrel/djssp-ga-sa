@@ -167,13 +167,14 @@ def ringkas():
         w.writerows(tabel)
 
     for parameter in NILAI_UJI:
-        gambar_parameter(parameter, [r for r in tabel if r["parameter"] == parameter])
+        for putaran in (1, 2):
+            gambar_parameter(parameter, putaran, [r for r in tabel if r["parameter"] == parameter
+                                                  and r["putaran"] == putaran])
     print(f"Ringkasan dan grafik disimpan di: {OUT}")
 
 
-def gambar_parameter(parameter, rows):
-    """Rata-rata seluruh instance pada putaran rescheduling (putaran 2)."""
-    rows = [r for r in rows if r["putaran"] == 2]
+def gambar_parameter(parameter, putaran, rows):
+    """Rata-rata seluruh instance pada satu putaran (1 = jadwal awal, 2 = rescheduling)."""
     lengkap = [v for v in NILAI_UJI[parameter]
                if sum(r["nilai"] == v for r in rows) == len(M["INSTANCES"])]
     if not lengkap:
@@ -193,9 +194,10 @@ def gambar_parameter(parameter, rows):
     for ax in (kiri, kanan):
         ax.set_xlabel(parameter)
         ax.grid(alpha=0.4)
-    fig.suptitle(f"Pengaruh {parameter} (putaran rescheduling)")
+    nama_putaran, akhiran = {1: ("jadwal awal", "_putaran1"), 2: ("putaran rescheduling", "")}[putaran]
+    fig.suptitle(f"Pengaruh {parameter} ({nama_putaran})")
     fig.tight_layout()
-    fig.savefig(OUT / f"pengaruh_{parameter}.png", dpi=150)
+    fig.savefig(OUT / f"pengaruh_{parameter}{akhiran}.png", dpi=150)
     plt.close(fig)
 
 

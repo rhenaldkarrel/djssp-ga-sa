@@ -258,7 +258,8 @@ Yang diukur adalah waktu fungsi `run_ga` dan `run_sa`. Grafik dan persiapan resc
 |---|---|
 | `hasil_mentah.csv` | Satu baris per konfigurasi, percobaan, instance, putaran |
 | `ringkasan.csv` | Rata-rata, standar deviasi, terbaik, dan waktu per nilai |
-| `pengaruh_<parameter>.png` | Kiri: rata-rata Cmax GA dan GA-SA. Kanan: waktu. Rata-rata seluruh percobaan LA01, putaran rescheduling |
+| `pengaruh_<parameter>_putaran1.png` | Kiri: rata-rata Cmax GA dan GA-SA. Kanan: waktu. Rata-rata seluruh percobaan LA01, jadwal awal |
+| `pengaruh_<parameter>.png` | Isi yang sama untuk putaran rescheduling |
 
 Kolom `ringkasan.csv`:
 
@@ -298,7 +299,7 @@ Angka run dihitung dari `output/uji_parameter/hasil_mentah.csv`.
 
 - Jadwal dengan Cmax 666 (putaran 1) atau 1332 (putaran 2) **terbukti optimal**, karena sama dengan batas bawahnya.
 - Pada putaran 2, GA umumnya sudah optimal sebelum SA dimulai, jadi SA tidak punya ruang perbaikan. Dengan seed bawaan perbaikannya 0%.
-- Pada putaran 2, rata-rata Cmax antar nilai parameter berbeda kurang dari 1%. Kontribusi SA lebih terlihat pada putaran 1.
+- Pada putaran 2, rata-rata Cmax antar nilai parameter berbeda kurang dari 1%. Kontribusi SA lebih terlihat pada putaran 1 (`pengaruh_<parameter>_putaran1.png`).
 
 Diskusikan dengan pembimbing apakah LA01 saja cukup untuk menunjukkan manfaat SA dan pengaruh parameter.
 
