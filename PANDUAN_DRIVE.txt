@@ -1,0 +1,102 @@
+PANDUAN MENJALANKAN PROGRAM SKRIPSI DI GOOGLE COLAB
+Penjadwalan Dinamis Job Shop (LA01-LA10) dengan Hybrid GA-SA
+====================================================================
+
+ISI FOLDER INI
+--------------
+skenario_dinamis_gabung.py      Program utama: data LA01-LA10, GA, SA, rescheduling.
+                                Satu-satunya tempat data dan parameter diubah.
+skenario_dinamis_gabung.ipynb   Notebook program utama (jadwal, Gantt, konvergensi).
+skenario_uji_parameter.ipynb    Notebook uji pengaruh parameter. Membaca file .py di atas.
+output/uji_parameter/           Dibuat otomatis oleh notebook uji parameter.
+
+Penjelasan lengkap cara kerja algoritma, data, dan panduan menulis skripsi ada di
+README.md pada repo https://github.com/rhenaldkarrel/djssp-ga-sa
+
+
+PERSIAPAN (SEKALI SAJA)
+-----------------------
+1. Pastikan tiga file di atas ada di satu folder Google Drive-mu, misalnya "skripsi".
+2. Buka notebook dari Drive: klik dua kali, lalu "Open with" -> "Google Colaboratory".
+   (Jika pilihan itu tidak ada: "Connect more apps", cari "Colaboratory", pasang.)
+
+
+A. PROGRAM UTAMA
+----------------
+1. Buka skenario_dinamis_gabung.ipynb di Colab.
+2. Menu "Runtime" -> "Run all".
+3. Grafik tampil di bawah tiap sel. File PNG-nya ada di panel "Files" (ikon folder di
+   kiri). Unduh sebelum Colab ditutup, karena file di panel itu hilang saat runtime berakhir.
+
+
+B. UJI PARAMETER
+----------------
+1. Buka skenario_uji_parameter.ipynb di Colab.
+2. Klik "+ Code" untuk membuat sel di paling atas. Isi dengan tiga baris ini lalu jalankan
+   (tombol play), dan izinkan akses Drive saat diminta:
+
+       from google.colab import drive
+       drive.mount('/content/drive')
+       %cd /content/drive/MyDrive/skripsi
+
+   Ganti "skripsi" dengan nama foldermu jika berbeda.
+3. COBA SATU RUN DULU. Di sel "Jalankan pengujian", ubah  MAKS = None  menjadi  MAKS = 1,
+   lalu "Runtime" -> "Run all". Jika selesai tanpa error dan grafik muncul, setelannya benar.
+4. JALANKAN SEMUANYA. Kembalikan  MAKS = None, lalu "Run all" lagi. Ini lama (berjam-jam).
+   Biarkan tab Colab tetap terbuka.
+5. Hasil ada di folder Drive: output/uji_parameter/
+       hasil_mentah.csv   satu baris per instance, putaran, dan percobaan
+       ringkasan.csv      rata-rata, simpangan baku, terbaik, dan waktu per parameter
+       pengaruh_*.png     grafik pengaruh tiap parameter
+
+JIKA COLAB TERPUTUS DI TENGAH JALAN
+Tidak perlu mengulang dari awal. Hasil tiap run sudah tersimpan di hasil_mentah.csv.
+Buka notebook lagi, jalankan sel Drive (langkah 2), lalu "Run all". Run yang sudah ada
+dilewati.
+
+MENAMBAH NILAI UJI ATAU PERCOBAAN
+Ubah NILAI_UJI atau JUMLAH_PERCOBAAN di sel "Pengaturan", lalu "Run all". Hanya run yang
+belum ada yang dijalankan.
+
+
+CATATAN PENTING
+---------------
+1. Waktu komputasi hanya adil jika semua run diukur di mesin yang sama. Mesin Colab bisa
+   berbeda tiap sesi. Jalankan seluruh uji parameter dalam satu jenis mesin, dan jangan
+   campur dengan hasil dari laptop.
+
+2. Jika isi skenario_dinamis_gabung.py diubah (data job, release, parameter awal, seed):
+   a. Ganti file .py di Drive dengan versi baru.
+   b. HAPUS output/uji_parameter/hasil_mentah.csv. Jika tidak, run lama dianggap sudah
+      selesai dan tidak dihitung ulang, padahal datanya sudah berbeda.
+   c. Jalankan ulang program utama dan uji parameter dari awal.
+   d. skenario_dinamis_gabung.ipynb berisi salinan kode sendiri, jadi harus dibuat ulang
+      dari file .py supaya ikut berubah. Minta Rhenald, atau salin kodenya manual.
+      skenario_uji_parameter.ipynb tidak perlu diubah.
+
+3. Jangan mengubah file .py tanpa sadar. Semua notebook mengambil data dari file itu.
+
+4. Nilai "release" (waktu job baru datang) ditulis tetap di data tiap instance, sekitar 75%
+   dari makespan awal. Jika data job awal berubah, hitung ulang dengan
+   hitung_release.py (ada di repo), lalu isi ke file .py.
+
+5. Ada 7 data job di program yang berbeda dari OR-Library (sumber instance Lawrence
+   LA01-LA10). Daftarnya ada di README.md pada bagian "Hal yang wajib dicek sebelum
+   menulis". Keputusan memperbaikinya belum diambil. Putuskan bersama pembimbing SEBELUM
+   menjalankan uji parameter penuh, karena memperbaikinya berarti semua hasil diulang.
+
+6. Hasil run penuh sebelumnya (190 run, laptop Rhenald) sudah ada di repo di
+   output/uji_parameter/. Itu hanya acuan, bukan hasil milikmu.
+
+
+JIKA ADA MASALAH
+----------------
+"FileNotFoundError: skenario_dinamis_gabung.py" atau assert "Letakkan skenario_dinamis_gabung.py"
+    Folder kerja Colab bukan folder tempat file .py berada. Jalankan ulang sel Drive
+    (langkah B.2) dan cek nama folder pada baris %cd. Cek juga lewat panel "Files".
+"ModuleNotFoundError"
+    Jalankan di sel baru: !pip install numpy matplotlib
+Tab Colab terlalu lama tidak aktif lalu runtime terputus
+    Ikuti bagian "Jika Colab terputus di tengah jalan".
+Grafik tidak muncul pada notebook uji parameter
+    Jalankan sel "Ringkasan dan grafik", lalu sel grafik di bawahnya.
